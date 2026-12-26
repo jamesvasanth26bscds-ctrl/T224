@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phase 1 — Hydroelectric Turbine &amp; Monochord Pit</title>
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <!-- Top-Left Phase 1 Introduction & Objective Panel -->
+  <aside id="hud-intro" class="panel">
+    <div class="badge">PHASE 1 &bull; HYDROELECTRIC RESONANCE LAB</div>
+    <h1>Hydroelectric Turbine Pit</h1>
+    <p class="subtitle">
+      Deep inside the penstock chamber, massive water-driven turbines power
+      <strong>flywheel-coil monochord assemblies</strong> mounted on steel catwalk platforms.
+    </p>
+    <div class="objective-box">
+      <div class="obj-title">OBJECTIVE: EXACT STRING RATIOS</div>
+      <p>
+        Slide the <strong>movable bridge</strong> along the monochord rail to divide the vibrating
+        string into exact mathematical ratios (e.g., <code>1:2</code> Octave, <code>2:3</code> Fifth,
+        <code>3:4</code> Fourth). Observe how the standing-wave nodes and harmonic frequency respond.
+      </p>
+    </div>
+    <div class="camera-presets">
+      <span class="label">CAMERA VIEW</span>
+      <div class="btn-row">
+        <button class="cam-btn active" data-cam="overview">Overview</button>
+        <button class="cam-btn" data-cam="turbine">Turbine Pit</button>
+        <button class="cam-btn" data-cam="monochord">Monochord</button>
+        <button class="cam-btn" data-cam="bridge">Bridge &amp; String</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Bottom-Right Interactive Monochord & Turbine Controls -->
+  <section id="hud-controls" class="panel">
+    <div class="control-group">
+      <div class="control-header">
+        <span>MOVABLE BRIDGE POSITION</span>
+        <span id="ratio-readout" class="mono-accent">1 : 2 (Octave)</span>
+      </div>
+      <input type="range" id="bridge-slider" min="0.2" max="0.9" step="0.005" value="0.5" />
+      <div class="ratio-presets">
+        <button class="ratio-btn" data-ratio="1.0" data-name="1 : 1 (Unison)">1:1</button>
+        <button class="ratio-btn active" data-ratio="0.5" data-name="1 : 2 (Octave)">1:2</button>
+        <button class="ratio-btn" data-ratio="0.6667" data-name="2 : 3 (Fifth)">2:3</button>
+        <button class="ratio-btn" data-ratio="0.75" data-name="3 : 4 (Fourth)">3:4</button>
+        <button class="ratio-btn" data-ratio="0.8" data-name="4 : 5 (Maj 3rd)">4:5</button>
+        <button class="ratio-btn" data-ratio="0.8333" data-name="5 : 6 (Min 3rd)">5:6</button>
+      </div>
+    </div>
+
+    <div class="control-row">
+      <div class="control-group flex-1">
+        <div class="control-header">
+          <span>TURBINE WATER FLOW</span>
+          <span id="flow-readout" class="mono-accent">65%</span>
+        </div>
+        <input type="range" id="flow-slider" min="0.1" max="1.0" step="0.05" value="0.65" />
+      </div>
+      <button id="pluck-btn" class="primary-btn">PLUCK STRING</button>
+    </div>
+
+    <div class="telemetry-bar">
+      <div><span>FUNDAMENTAL:</span> <strong id="freq-readout">220.0 Hz</strong></div>
+      <div><span>LENGTH RATIO:</span> <strong id="len-readout">0.500 L</strong></div>
+      <div><span>TURBINE RPM:</span> <strong id="rpm-readout">117 RPM</strong></div>
+    </div>
+  </section>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
