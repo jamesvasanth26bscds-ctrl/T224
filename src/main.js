@@ -104,7 +104,9 @@ const camBtns = document.querySelectorAll('.cam-btn');
 const inspTitle = document.getElementById('insp-title');
 const inspDesc = document.getElementById('insp-desc');
 const challengeBox = document.getElementById('challenge-box');
+const puzzleNumEl = document.getElementById('puzzle-num');
 const targetNameEl = document.getElementById('target-name');
+const scoreReadoutEl = document.getElementById('score-readout');
 const challengeStatusEl = document.getElementById('challenge-status');
 const verifyBtn = document.getElementById('verify-btn');
 const nextChallengeBtn = document.getElementById('next-challenge-btn');
@@ -113,36 +115,64 @@ const CHALLENGES = [
   { ratio: 0.5, name: '1 : 2 (Octave)' },
   { ratio: 0.6667, name: '2 : 3 (Fifth)' },
   { ratio: 0.75, name: '3 : 4 (Fourth)' },
+  { ratio: 0.8, name: '4 : 5 (Major Third)' },
 ];
 let challengeIdx = 0;
+let totalScore = 0;
+let puzzleSolved = false;
 
 function loadChallenge(idx) {
   const c = CHALLENGES[idx];
+  puzzleSolved = false;
   challengeBox.classList.remove('solved');
+  puzzleNumEl.textContent = `${idx + 1}/${CHALLENGES.length}`;
   targetNameEl.textContent = c.name;
+  scoreReadoutEl.textContent = `SCORE: ${totalScore}`;
   challengeStatusEl.innerHTML = `Move the bridge to <code>${c.ratio.toFixed(3)} L</code> (tolerance <code>&plusmn;0.015 L</code>) and press <strong>Verify Ratio</strong>.`;
+  verifyBtn.style.display = 'inline-block';
   nextChallengeBtn.style.display = 'none';
+  nextChallengeBtn.textContent =
+    idx === CHALLENGES.length - 1 ? 'COMPLETE LEVEL 1' : 'NEXT PUZZLE →';
 }
 
 verifyBtn.addEventListener('click', () => {
+  if (puzzleSolved) return;
   const target = CHALLENGES[challengeIdx];
   const diff = bridgeRatio - target.ratio;
-  if (Math.abs(diff) <= 0.015) {
+  const absDiff = Math.abs(diff);
+
+  if (absDiff <= 0.015) {
+    puzzleSolved = true;
+    const accuracy = Math.round(Math.max(70, 100 - (absDiff / 0.015) * 30));
+    totalScore += accuracy;
+    scoreReadoutEl.textContent = `SCORE: ${totalScore}`;
     challengeBox.classList.add('solved');
-    challengeStatusEl.innerHTML = `<strong>Exact Ratio Locked!</strong> ${target.name} achieved at <code>${bridgeRatio.toFixed(3)} L</code> (${(baseFreq / bridgeRatio).toFixed(1)} Hz).`;
     monochord.pluck();
     playPluck(baseFreq / bridgeRatio);
-    if (challengeIdx < CHALLENGES.length - 1) {
+
+    if (challengeIdx === CHALLENGES.length - 1) {
+      const avgAcc = Math.round(totalScore / CHALLENGES.length);
+      challengeStatusEl.innerHTML = `<strong>Level 1 Complete!</strong> Final Score: <code>${totalScore}/${CHALLENGES.length * 100}</code> (${avgAcc}% avg accuracy).`;
+      verifyBtn.style.display = 'none';
+      nextChallengeBtn.textContent = 'PLAY AGAIN';
+      nextChallengeBtn.style.display = 'inline-block';
+    } else {
+      challengeStatusEl.innerHTML = `<strong>Exact Ratio Locked!</strong> +${accuracy} pts (${target.name} at <code>${bridgeRatio.toFixed(3)} L</code>).`;
       nextChallengeBtn.style.display = 'inline-block';
     }
   } else {
     const dir = diff > 0 ? 'left (shorter)' : 'right (longer)';
-    challengeStatusEl.innerHTML = `Off by <code>${Math.abs(diff).toFixed(3)} L</code> — move the bridge <strong>${dir}</strong> toward <code>${target.ratio.toFixed(3)} L</code>.`;
+    challengeStatusEl.innerHTML = `Off by <code>${absDiff.toFixed(3)} L</code> — move the bridge <strong>${dir}</strong> toward <code>${target.ratio.toFixed(3)} L</code>.`;
   }
 });
 
 nextChallengeBtn.addEventListener('click', () => {
-  challengeIdx = (challengeIdx + 1) % CHALLENGES.length;
+  if (challengeIdx === CHALLENGES.length - 1) {
+    challengeIdx = 0;
+    totalScore = 0;
+  } else {
+    challengeIdx += 1;
+  }
   loadChallenge(challengeIdx);
 });
 

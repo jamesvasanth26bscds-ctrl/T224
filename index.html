@@ -17,23 +17,26 @@
 <body>
   <div id="canvas-container"></div>
 
-  <!-- Top-Left Phase 5 First Exact String Ratio Challenge Panel -->
+  <!-- Top-Left Phase 6 Level 1 Final Test Panel -->
   <aside id="hud-intro" class="panel">
-    <div class="badge">PHASE 5 &bull; FIRST EXACT STRING RATIO</div>
-    <h1>Exact Ratio Challenge</h1>
+    <div class="badge">PHASE 6 &bull; LEVEL 1 FINAL TEST</div>
+    <h1>Level 1: Harmonic Division Test</h1>
     <p class="subtitle">
-      Position the <strong>movable bridge</strong> to divide the vibrating string into the target
-      mathematical ratio below.
+      Complete all <strong>4 string-division puzzles</strong> using the flywheel-coil monochord.
+      Closer bridge alignment earns higher accuracy scores.
     </p>
     <div id="challenge-box" class="objective-box">
-      <div class="obj-title">TARGET RATIO: <span id="target-name">1 : 2 (Octave)</span></div>
+      <div class="obj-header">
+        <div class="obj-title">PUZZLE <span id="puzzle-num">1/4</span>: <span id="target-name">1 : 2 (Octave)</span></div>
+        <span id="score-readout" class="mono-accent">SCORE: 0</span>
+      </div>
       <p id="challenge-status">
         Move the bridge to <code>0.500 L</code> (tolerance <code>&plusmn;0.015 L</code>) and press
         <strong>Verify Ratio</strong>.
       </p>
       <div class="challenge-actions">
         <button id="verify-btn" class="primary-btn">VERIFY RATIO</button>
-        <button id="next-challenge-btn" style="display: none;">NEXT RATIO &rarr;</button>
+        <button id="next-challenge-btn" style="display: none;">NEXT PUZZLE &rarr;</button>
       </div>
     </div>
     <div id="component-inspector" class="inspector-box">
