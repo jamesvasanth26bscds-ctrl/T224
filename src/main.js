@@ -141,6 +141,8 @@ function selectString(idx) {
   if (stringBtns[idx]) stringBtns[idx].classList.add('active');
   bridgeRatio = monochord.setActiveString(idx);
   bridgeSlider.value = bridgeRatio;
+  challengeIdx = idx;
+  loadChallenge(idx);
   updateTelemetry();
 }
 
@@ -167,24 +169,24 @@ const CHALLENGES = [
   { ratio: 0.5, name: '1 : 2 (Octave)' },
   { ratio: 0.6667, name: '2 : 3 (Fifth)' },
   { ratio: 0.75, name: '3 : 4 (Fourth)' },
-  { ratio: 0.8, name: '4 : 5 (Major Third)' },
 ];
 let challengeIdx = 0;
 let totalScore = 0;
 let puzzleSolved = false;
+const solvedStrings = [false, false, false];
 
 function loadChallenge(idx) {
   const c = CHALLENGES[idx];
-  puzzleSolved = false;
-  challengeBox.classList.remove('solved');
-  puzzleNumEl.textContent = `${idx + 1}/${CHALLENGES.length}`;
+  puzzleSolved = solvedStrings[idx];
+  challengeBox.classList.toggle('solved', puzzleSolved);
+  puzzleNumEl.textContent = `S${idx + 1}/3`;
   targetNameEl.textContent = c.name;
   scoreReadoutEl.textContent = `SCORE: ${totalScore}`;
-  challengeStatusEl.innerHTML = `Move the bridge to <code>${c.ratio.toFixed(3)} L</code> (tolerance <code>&plusmn;0.015 L</code>) and press <strong>Verify Ratio</strong>.`;
-  verifyBtn.style.display = 'inline-block';
+  challengeStatusEl.innerHTML = puzzleSolved
+    ? `<strong>String ${idx + 1} Locked!</strong> Select another string (<code>1-3</code>) to continue.`
+    : `Move String ${idx + 1} bridge to <code>${c.ratio.toFixed(3)} L</code> (&plusmn;0.015 L) and press <strong>Verify Ratio</strong>.`;
+  verifyBtn.style.display = puzzleSolved ? 'none' : 'inline-block';
   nextChallengeBtn.style.display = 'none';
-  nextChallengeBtn.textContent =
-    idx === CHALLENGES.length - 1 ? 'COMPLETE LEVEL 1' : 'NEXT PUZZLE →';
 }
 
 verifyBtn.addEventListener('click', () => {
@@ -195,6 +197,7 @@ verifyBtn.addEventListener('click', () => {
 
   if (absDiff <= 0.015) {
     puzzleSolved = true;
+    solvedStrings[challengeIdx] = true;
     const accuracy = Math.round(Math.max(70, 100 - (absDiff / 0.015) * 30));
     const visBonus = currentVisibility >= 0.5 ? 50 : currentVisibility >= 0.35 ? 25 : 0;
     const earned = accuracy + visBonus;
@@ -204,15 +207,16 @@ verifyBtn.addEventListener('click', () => {
     monochord.pluck();
     playPluck(baseFreq / bridgeRatio);
 
+    const allSolved = solvedStrings.every(Boolean);
     const bonusText = visBonus > 0 ? ` (+${visBonus} Fog Bonus!)` : '';
-    if (challengeIdx === CHALLENGES.length - 1) {
-      challengeStatusEl.innerHTML = `<strong>Level Complete!</strong> Final Score: <code>${totalScore}</code>${bonusText}`;
+    if (allSolved) {
+      challengeStatusEl.innerHTML = `<strong>Level 2 Complete!</strong> All 3 strings locked! Final Score: <code>${totalScore}</code>${bonusText}`;
       verifyBtn.style.display = 'none';
       nextChallengeBtn.textContent = 'PLAY AGAIN';
       nextChallengeBtn.style.display = 'inline-block';
     } else {
-      challengeStatusEl.innerHTML = `<strong>Exact Ratio Locked!</strong> +${earned} pts${bonusText} (${target.name}).`;
-      nextChallengeBtn.style.display = 'inline-block';
+      challengeStatusEl.innerHTML = `<strong>String ${challengeIdx + 1} Locked!</strong> +${earned} pts${bonusText}. Switch to another string (<code>1-3</code>).`;
+      verifyBtn.style.display = 'none';
     }
   } else {
     const dir = diff > 0 ? 'left (shorter)' : 'right (longer)';
@@ -221,13 +225,9 @@ verifyBtn.addEventListener('click', () => {
 });
 
 nextChallengeBtn.addEventListener('click', () => {
-  if (challengeIdx === CHALLENGES.length - 1) {
-    challengeIdx = 0;
-    totalScore = 0;
-  } else {
-    challengeIdx += 1;
-  }
-  loadChallenge(challengeIdx);
+  solvedStrings.fill(false);
+  totalScore = 0;
+  selectString(0);
 });
 
 loadChallenge(0);
