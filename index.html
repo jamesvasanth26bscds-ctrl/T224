@@ -17,14 +17,23 @@
 <body>
   <div id="canvas-container"></div>
 
-  <!-- Top-Left Phase 6 Level 1 Final Test Panel -->
+  <!-- Top-Left Phase 7 Torque System Introduction Panel -->
   <aside id="hud-intro" class="panel">
-    <div class="badge">PHASE 6 &bull; LEVEL 1 FINAL TEST</div>
-    <h1>Level 1: Harmonic Division Test</h1>
+    <div class="badge">PHASE 7 &bull; TORQUE SYSTEM INTRODUCTION</div>
+    <h1>Backspin Torque &amp; Bridge</h1>
     <p class="subtitle">
-      Complete all <strong>4 string-division puzzles</strong> using the flywheel-coil monochord.
-      Closer bridge alignment earns higher accuracy scores.
+      As the <strong>flywheel</strong> rotates, it generates <strong>backspin torque</strong>.
+      Excessive torque (&gt;75%) resists movable bridge adjustments and causes mechanical drift.
     </p>
+    <div class="torque-box">
+      <div class="control-header">
+        <span>BACKSPIN TORQUE METER</span>
+        <span id="torque-readout" class="mono-accent">48% (NOMINAL)</span>
+      </div>
+      <div class="torque-track">
+        <div id="torque-fill" class="torque-fill"></div>
+      </div>
+    </div>
     <div id="challenge-box" class="objective-box">
       <div class="obj-header">
         <div class="obj-title">PUZZLE <span id="puzzle-num">1/4</span>: <span id="target-name">1 : 2 (Octave)</span></div>

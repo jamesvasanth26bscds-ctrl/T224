@@ -108,7 +108,10 @@ const puzzleNumEl = document.getElementById('puzzle-num');
 const targetNameEl = document.getElementById('target-name');
 const scoreReadoutEl = document.getElementById('score-readout');
 const challengeStatusEl = document.getElementById('challenge-status');
+const torqueReadoutEl = document.getElementById('torque-readout');
+const torqueFillEl = document.getElementById('torque-fill');
 const verifyBtn = document.getElementById('verify-btn');
+let currentTorque = 0.48;
 const nextChallengeBtn = document.getElementById('next-challenge-btn');
 
 const CHALLENGES = [
@@ -199,7 +202,10 @@ const dragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -3.1);
 const dragIntersect = new THREE.Vector3();
 
 function setBridgePosition(newRatio) {
-  bridgeRatio = Math.min(0.9, Math.max(0.2, newRatio));
+  // Excessive backspin torque (>75%) resists bridge movement
+  const resistance = currentTorque > 0.75 ? 0.45 : 1.0;
+  const delta = (newRatio - bridgeRatio) * resistance;
+  bridgeRatio = Math.min(0.9, Math.max(0.2, bridgeRatio + delta));
   bridgeSlider.value = bridgeRatio;
   monochord.setBridgeRatio(bridgeRatio);
   ratioBtns.forEach((b) => b.classList.remove('active'));
@@ -353,6 +359,23 @@ function animate() {
   env.update(elapsed, flowRate);
   turbines.update(dt, flowRate);
   monochord.update(elapsed, dt, flowRate);
+
+  // Update Backspin Torque Meter from flywheel rotation + water flow
+  currentTorque = Math.min(
+    1.0,
+    Math.max(0.1, flowRate * 0.85 + Math.sin(elapsed * 2.2) * 0.08)
+  );
+  const torquePct = Math.round(currentTorque * 100);
+  if (torqueFillEl && torqueReadoutEl) {
+    torqueFillEl.style.width = `${torquePct}%`;
+    if (currentTorque > 0.75) {
+      torqueFillEl.classList.add('high');
+      torqueReadoutEl.textContent = `${torquePct}% (HIGH RESISTANCE)`;
+    } else {
+      torqueFillEl.classList.remove('high');
+      torqueReadoutEl.textContent = `${torquePct}% (NOMINAL)`;
+    }
+  }
 
   controls.update();
   renderer.render(scene, camera);
