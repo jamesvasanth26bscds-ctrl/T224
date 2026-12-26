@@ -17,20 +17,24 @@
 <body>
   <div id="canvas-container"></div>
 
-  <!-- Top-Left Phase 4 Movable Bridge Controls Panel -->
+  <!-- Top-Left Phase 5 First Exact String Ratio Challenge Panel -->
   <aside id="hud-intro" class="panel">
-    <div class="badge">PHASE 4 &bull; MOVABLE BRIDGE CONTROLS</div>
-    <h1>Movable Bridge Controls</h1>
+    <div class="badge">PHASE 5 &bull; FIRST EXACT STRING RATIO</div>
+    <h1>Exact Ratio Challenge</h1>
     <p class="subtitle">
-      Move the bridge left and right using <strong>Keyboard Arrows</strong> (<code>&larr;</code> / <code>&rarr;</code>),
-      <strong>Mouse Dragging</strong> on the 3D bridge, or the <strong>Control Buttons</strong> below.
+      Position the <strong>movable bridge</strong> to divide the vibrating string into the target
+      mathematical ratio below.
     </p>
-    <div class="objective-box">
-      <div class="obj-title">HOW BRIDGE POSITION AFFECTS VIBRATION</div>
-      <p id="tutorial-feedback">
-        Active length <code>0.500 L</code> oscillates at <code>220.0 Hz</code>. Shorter active
-        lengths vibrate faster and produce higher-pitched standing waves.
+    <div id="challenge-box" class="objective-box">
+      <div class="obj-title">TARGET RATIO: <span id="target-name">1 : 2 (Octave)</span></div>
+      <p id="challenge-status">
+        Move the bridge to <code>0.500 L</code> (tolerance <code>&plusmn;0.015 L</code>) and press
+        <strong>Verify Ratio</strong>.
       </p>
+      <div class="challenge-actions">
+        <button id="verify-btn" class="primary-btn">VERIFY RATIO</button>
+        <button id="next-challenge-btn" style="display: none;">NEXT RATIO &rarr;</button>
+      </div>
     </div>
     <div id="component-inspector" class="inspector-box">
       <div class="inspector-header">

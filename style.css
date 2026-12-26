@@ -86,6 +86,21 @@ html, body {
   color: #cbd5e1;
 }
 
+.objective-box.solved {
+  background: rgba(16, 185, 129, 0.12);
+  border-left-color: #10b981;
+}
+
+.objective-box.solved .obj-title {
+  color: #34d399;
+}
+
+.challenge-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
 .objective-box code {
   background: rgba(255, 255, 255, 0.1);
   padding: 1px 4px;

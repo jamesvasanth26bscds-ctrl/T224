@@ -57,7 +57,7 @@ const turbines = createTurbines(scene);
 const monochord = createMonochord(scene);
 
 // State
-let bridgeRatio = 0.5;
+let bridgeRatio = 0.35; // Start offset so player solves the 1:2 challenge
 let flowRate = 0.65;
 const baseFreq = 110.0; // A2 fundamental
 
@@ -103,7 +103,50 @@ const ratioBtns = document.querySelectorAll('.ratio-btn');
 const camBtns = document.querySelectorAll('.cam-btn');
 const inspTitle = document.getElementById('insp-title');
 const inspDesc = document.getElementById('insp-desc');
-const tutorialFeedback = document.getElementById('tutorial-feedback');
+const challengeBox = document.getElementById('challenge-box');
+const targetNameEl = document.getElementById('target-name');
+const challengeStatusEl = document.getElementById('challenge-status');
+const verifyBtn = document.getElementById('verify-btn');
+const nextChallengeBtn = document.getElementById('next-challenge-btn');
+
+const CHALLENGES = [
+  { ratio: 0.5, name: '1 : 2 (Octave)' },
+  { ratio: 0.6667, name: '2 : 3 (Fifth)' },
+  { ratio: 0.75, name: '3 : 4 (Fourth)' },
+];
+let challengeIdx = 0;
+
+function loadChallenge(idx) {
+  const c = CHALLENGES[idx];
+  challengeBox.classList.remove('solved');
+  targetNameEl.textContent = c.name;
+  challengeStatusEl.innerHTML = `Move the bridge to <code>${c.ratio.toFixed(3)} L</code> (tolerance <code>&plusmn;0.015 L</code>) and press <strong>Verify Ratio</strong>.`;
+  nextChallengeBtn.style.display = 'none';
+}
+
+verifyBtn.addEventListener('click', () => {
+  const target = CHALLENGES[challengeIdx];
+  const diff = bridgeRatio - target.ratio;
+  if (Math.abs(diff) <= 0.015) {
+    challengeBox.classList.add('solved');
+    challengeStatusEl.innerHTML = `<strong>Exact Ratio Locked!</strong> ${target.name} achieved at <code>${bridgeRatio.toFixed(3)} L</code> (${(baseFreq / bridgeRatio).toFixed(1)} Hz).`;
+    monochord.pluck();
+    playPluck(baseFreq / bridgeRatio);
+    if (challengeIdx < CHALLENGES.length - 1) {
+      nextChallengeBtn.style.display = 'inline-block';
+    }
+  } else {
+    const dir = diff > 0 ? 'left (shorter)' : 'right (longer)';
+    challengeStatusEl.innerHTML = `Off by <code>${Math.abs(diff).toFixed(3)} L</code> — move the bridge <strong>${dir}</strong> toward <code>${target.ratio.toFixed(3)} L</code>.`;
+  }
+});
+
+nextChallengeBtn.addEventListener('click', () => {
+  challengeIdx = (challengeIdx + 1) % CHALLENGES.length;
+  loadChallenge(challengeIdx);
+});
+
+loadChallenge(0);
 
 // Raycaster for Phase 2 Monochord Component Inspection
 const raycaster = new THREE.Raycaster();
@@ -209,13 +252,6 @@ function updateTelemetry(label) {
     ratioReadout.textContent = label;
   } else {
     ratioReadout.textContent = `1 : ${(1 / bridgeRatio).toFixed(2)}`;
-  }
-  if (tutorialFeedback) {
-    const pitchNote =
-      bridgeRatio <= 0.55
-        ? 'Shorter active length vibrates faster, producing a higher-pitched standing wave.'
-        : 'Longer active length vibrates slower, producing a lower-pitched standing wave.';
-    tutorialFeedback.innerHTML = `Active length <code>${bridgeRatio.toFixed(3)} L</code> oscillates at <code>${freq.toFixed(1)} Hz</code>. ${pitchNote}`;
   }
 }
 
