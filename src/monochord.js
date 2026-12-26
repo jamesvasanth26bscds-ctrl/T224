@@ -1,5 +1,28 @@
 import * as THREE from 'three';
 
+export const COMPONENT_INFO = {
+  flywheel: {
+    title: 'Brass Flywheel',
+    desc: 'Coupled to the hydroelectric turbine, the flywheel stores rotational inertia and regulates the magnetic pulse rate that drives the string.',
+  },
+  coils: {
+    title: 'Electromagnetic Pickup Coils',
+    desc: 'Copper-wound coils convert the flywheel’s rotation into oscillating magnetic fields, continuously exciting standing waves in the string.',
+  },
+  bridge: {
+    title: 'Movable Bridge',
+    desc: 'Slides along the graduated rail to pin a vibrational node, dividing the string into exact ratios (1:2, 2:3, 3:4) and changing its pitch.',
+  },
+  string: {
+    title: 'Vibrating String',
+    desc: 'Tensioned steel string that oscillates in standing-wave harmonics driven by the flywheel-coil assembly. Click to pluck!',
+  },
+  bed: {
+    title: 'Resonator Bed & Rail',
+    desc: 'Heavy steel frame that anchors the nut posts, graduated ratio rail, and flywheel-coil housing on the catwalk platform.',
+  },
+};
+
 /**
  * Builds the Flywheel-Coil Monochord Assemblies on the main platform:
  * - Heavy brass/iron flywheel coupled to electromagnetic copper coils
@@ -17,7 +40,13 @@ export function createMonochord(scene) {
     metalness: 0.8,
   });
 
-  const brassMat = new THREE.MeshStandardMaterial({
+  const flywheelMat = new THREE.MeshStandardMaterial({
+    color: 0xd97706,
+    roughness: 0.25,
+    metalness: 0.88,
+  });
+
+  const bridgeMat = new THREE.MeshStandardMaterial({
     color: 0xd97706,
     roughness: 0.25,
     metalness: 0.88,
@@ -34,6 +63,16 @@ export function createMonochord(scene) {
     roughness: 0.25,
     metalness: 0.9,
   });
+
+  const interactiveMeshes = [];
+  function tagInteractive(obj, componentId) {
+    obj.traverse((child) => {
+      if (child.isMesh || child.isLine) {
+        child.userData.componentId = componentId;
+        interactiveMeshes.push(child);
+      }
+    });
+  }
 
   // 1. Monochord Bed / Resonator Frame (Length L = 10 units, from x = -5 to +5)
   const stringLength = 10.0;
@@ -58,12 +97,13 @@ export function createMonochord(scene) {
   [-stringLength / 2, stringLength / 2].forEach((nx) => {
     const post = new THREE.Mesh(
       new THREE.CylinderGeometry(0.18, 0.22, 0.9, 16),
-      brassMat
+      railMat
     );
     post.position.set(nx, 0.8, 0);
     post.castShadow = true;
     monoGroup.add(post);
   });
+  tagInteractive(bed, 'bed');
 
   // 2. Flywheel-Coil Assembly (at the left end, coupled to the string)
   const flywheelGroup = new THREE.Group();
@@ -71,7 +111,7 @@ export function createMonochord(scene) {
 
   const flywheelRim = new THREE.Mesh(
     new THREE.TorusGeometry(0.75, 0.12, 16, 36),
-    brassMat
+    flywheelMat
   );
   flywheelRim.castShadow = true;
   flywheelGroup.add(flywheelRim);
@@ -80,12 +120,13 @@ export function createMonochord(scene) {
   for (let i = 0; i < 4; i++) {
     const spoke = new THREE.Mesh(
       new THREE.BoxGeometry(1.4, 0.08, 0.06),
-      brassMat
+      flywheelMat
     );
     spoke.rotation.z = (i / 4) * Math.PI;
     flywheelGroup.add(spoke);
   }
 
+  tagInteractive(flywheelGroup, 'flywheel');
   monoGroup.add(flywheelGroup);
 
   // Electromagnetic Pickup Coils under the string
@@ -95,6 +136,7 @@ export function createMonochord(scene) {
       copperMat
     );
     coil.position.set(cx, 0.62, 0);
+    tagInteractive(coil, 'coils');
     monoGroup.add(coil);
   });
 
@@ -102,7 +144,7 @@ export function createMonochord(scene) {
   const bridgeGroup = new THREE.Group();
   const bridgeBase = new THREE.Mesh(
     new THREE.BoxGeometry(0.28, 0.45, 0.9),
-    brassMat
+    bridgeMat
   );
   bridgeBase.position.set(0, 0.65, 0);
   bridgeBase.castShadow = true;
@@ -116,6 +158,7 @@ export function createMonochord(scene) {
   bridgeSaddle.position.set(0, 0.95, 0);
   bridgeGroup.add(bridgeSaddle);
 
+  tagInteractive(bridgeGroup, 'bridge');
   monoGroup.add(bridgeGroup);
 
   // 4. Vibrating String (120 segments for smooth standing wave)
@@ -132,6 +175,7 @@ export function createMonochord(scene) {
     linewidth: 2,
   });
   const stringLine = new THREE.Line(stringGeo, stringMat);
+  tagInteractive(stringLine, 'string');
   monoGroup.add(stringLine);
 
   scene.add(monoGroup);
@@ -139,7 +183,34 @@ export function createMonochord(scene) {
   let bridgeRatio = 0.5; // 0.2 .. 0.9
   let pluckAmplitude = 0.25;
 
+  const materialMap = {
+    flywheel: flywheelMat,
+    coils: copperMat,
+    bridge: bridgeMat,
+    bed: baseMat,
+  };
+
   return {
+    getInteractiveObjects() {
+      return interactiveMeshes;
+    },
+    setHighlight(selectedId, hoveredId) {
+      Object.entries(materialMap).forEach(([id, mat]) => {
+        if (id === selectedId) {
+          mat.emissive.setHex(0x0284c7);
+          mat.emissiveIntensity = 0.75;
+        } else if (id === hoveredId) {
+          mat.emissive.setHex(0x38bdf8);
+          mat.emissiveIntensity = 0.35;
+        } else {
+          mat.emissive.setHex(0x000000);
+          mat.emissiveIntensity = 0;
+        }
+      });
+      stringMat.color.setHex(
+        selectedId === 'string' || hoveredId === 'string' ? 0xfbbf24 : 0x38bdf8
+      );
+    },
     setBridgeRatio(ratio) {
       bridgeRatio = ratio;
       // Map ratio (0..1 of stringLength from left nut)

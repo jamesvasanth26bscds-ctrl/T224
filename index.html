@@ -17,20 +17,29 @@
 <body>
   <div id="canvas-container"></div>
 
-  <!-- Top-Left Phase 1 Introduction & Objective Panel -->
+  <!-- Top-Left Phase 1 & 2 Introduction & Objective Panel -->
   <aside id="hud-intro" class="panel">
-    <div class="badge">PHASE 1 &bull; HYDROELECTRIC RESONANCE LAB</div>
-    <h1>Hydroelectric Turbine Pit</h1>
+    <div class="badge">PHASE 2 &bull; MONOCHORD INSTRUMENT</div>
+    <h1>Flywheel-Coil Monochord</h1>
     <p class="subtitle">
-      Deep inside the penstock chamber, massive water-driven turbines power
-      <strong>flywheel-coil monochord assemblies</strong> mounted on steel catwalk platforms.
+      Click any component on the <strong>flywheel-coil monochord</strong> to highlight it and
+      inspect how the turbine-driven flywheel controls string movement.
     </p>
     <div class="objective-box">
-      <div class="obj-title">OBJECTIVE: EXACT STRING RATIOS</div>
+      <div class="obj-title">HOW THE FLYWHEEL DRIVES THE STRING</div>
       <p>
-        Slide the <strong>movable bridge</strong> along the monochord rail to divide the vibrating
-        string into exact mathematical ratios (e.g., <code>1:2</code> Octave, <code>2:3</code> Fifth,
-        <code>3:4</code> Fourth). Observe how the standing-wave nodes and harmonic frequency respond.
+        Turbine water flow spins the <strong>brass flywheel</strong>, which induces alternating
+        magnetic pulses in the <strong>pickup coils</strong> to excite standing waves along the
+        <strong>vibrating string</strong>.
+      </p>
+    </div>
+    <div id="component-inspector" class="inspector-box">
+      <div class="inspector-header">
+        <span class="label">SELECTED COMPONENT</span>
+        <span id="insp-title" class="mono-accent">Click instrument to inspect</span>
+      </div>
+      <p id="insp-desc">
+        Hover and click the flywheel, pickup coils, movable bridge, or vibrating string in the 3D scene.
       </p>
     </div>
     <div class="camera-presets">

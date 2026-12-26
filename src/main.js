@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createEnvironment } from './environment.js';
 import { createTurbines } from './turbine.js';
-import { createMonochord } from './monochord.js';
+import { createMonochord, COMPONENT_INFO } from './monochord.js';
 
 // Scene & Renderer
 const container = document.getElementById('canvas-container');
@@ -99,6 +99,49 @@ const lenReadout = document.getElementById('len-readout');
 const rpmReadout = document.getElementById('rpm-readout');
 const ratioBtns = document.querySelectorAll('.ratio-btn');
 const camBtns = document.querySelectorAll('.cam-btn');
+const inspTitle = document.getElementById('insp-title');
+const inspDesc = document.getElementById('insp-desc');
+
+// Raycaster for Phase 2 Monochord Component Inspection
+const raycaster = new THREE.Raycaster();
+raycaster.params.Line.threshold = 0.25;
+const pointer = new THREE.Vector2();
+let hoveredId = null;
+let selectedId = null;
+
+function getHitComponentId(event) {
+  const rect = renderer.domElement.getBoundingClientRect();
+  pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+  pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+  raycaster.setFromCamera(pointer, camera);
+  const hits = raycaster.intersectObjects(monochord.getInteractiveObjects(), false);
+  return hits.length > 0 ? hits[0].object.userData.componentId : null;
+}
+
+renderer.domElement.addEventListener('pointermove', (e) => {
+  const hitId = getHitComponentId(e);
+  if (hitId !== hoveredId) {
+    hoveredId = hitId;
+    renderer.domElement.style.cursor = hoveredId ? 'pointer' : 'default';
+    monochord.setHighlight(selectedId, hoveredId);
+  }
+});
+
+renderer.domElement.addEventListener('click', (e) => {
+  const hitId = getHitComponentId(e);
+  if (!hitId) return;
+  selectedId = hitId;
+  monochord.setHighlight(selectedId, hoveredId);
+  const info = COMPONENT_INFO[selectedId];
+  if (info) {
+    inspTitle.textContent = info.title;
+    inspDesc.textContent = info.desc;
+  }
+  if (selectedId === 'string' || selectedId === 'flywheel') {
+    monochord.pluck();
+    playPluck(baseFreq / bridgeRatio);
+  }
+});
 
 function updateTelemetry(label) {
   const freq = baseFreq / bridgeRatio;
