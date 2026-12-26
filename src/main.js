@@ -114,6 +114,7 @@ const fogReadoutEl = document.getElementById('fog-readout');
 const stabilizeBtn = document.getElementById('stabilize-btn');
 const verifyBtn = document.getElementById('verify-btn');
 let currentTorque = 0.48;
+let currentVisibility = 1.0;
 let isSpikeActive = false;
 let nextSpikeTime = 6.0;
 
@@ -195,20 +196,22 @@ verifyBtn.addEventListener('click', () => {
   if (absDiff <= 0.015) {
     puzzleSolved = true;
     const accuracy = Math.round(Math.max(70, 100 - (absDiff / 0.015) * 30));
-    totalScore += accuracy;
+    const visBonus = currentVisibility >= 0.5 ? 50 : currentVisibility >= 0.35 ? 25 : 0;
+    const earned = accuracy + visBonus;
+    totalScore += earned;
     scoreReadoutEl.textContent = `SCORE: ${totalScore}`;
     challengeBox.classList.add('solved');
     monochord.pluck();
     playPluck(baseFreq / bridgeRatio);
 
+    const bonusText = visBonus > 0 ? ` (+${visBonus} Fog Bonus!)` : '';
     if (challengeIdx === CHALLENGES.length - 1) {
-      const avgAcc = Math.round(totalScore / CHALLENGES.length);
-      challengeStatusEl.innerHTML = `<strong>Level 1 Complete!</strong> Final Score: <code>${totalScore}/${CHALLENGES.length * 100}</code> (${avgAcc}% avg accuracy).`;
+      challengeStatusEl.innerHTML = `<strong>Level Complete!</strong> Final Score: <code>${totalScore}</code>${bonusText}`;
       verifyBtn.style.display = 'none';
       nextChallengeBtn.textContent = 'PLAY AGAIN';
       nextChallengeBtn.style.display = 'inline-block';
     } else {
-      challengeStatusEl.innerHTML = `<strong>Exact Ratio Locked!</strong> +${accuracy} pts (${target.name} at <code>${bridgeRatio.toFixed(3)} L</code>).`;
+      challengeStatusEl.innerHTML = `<strong>Exact Ratio Locked!</strong> +${earned} pts${bonusText} (${target.name}).`;
       nextChallengeBtn.style.display = 'inline-block';
     }
   } else {
@@ -439,6 +442,7 @@ function animate() {
   const fogWave = 0.5 + 0.5 * Math.sin(elapsed * 0.35 - Math.PI / 2);
   scene.fog.density = 0.018 + fogWave * 0.055;
   const visibility = Math.max(0.08, 1.0 - fogWave * 0.88);
+  currentVisibility = visibility;
   monochord.setTargetIndicator(CHALLENGES[challengeIdx].ratio, visibility);
   if (fogReadoutEl) {
     const visPct = Math.round(visibility * 100);
