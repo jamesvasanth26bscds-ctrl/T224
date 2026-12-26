@@ -101,6 +101,7 @@ const ratioBtns = document.querySelectorAll('.ratio-btn');
 const camBtns = document.querySelectorAll('.cam-btn');
 const inspTitle = document.getElementById('insp-title');
 const inspDesc = document.getElementById('insp-desc');
+const tutorialFeedback = document.getElementById('tutorial-feedback');
 
 // Raycaster for Phase 2 Monochord Component Inspection
 const raycaster = new THREE.Raycaster();
@@ -152,6 +153,13 @@ function updateTelemetry(label) {
     ratioReadout.textContent = label;
   } else {
     ratioReadout.textContent = `1 : ${(1 / bridgeRatio).toFixed(2)}`;
+  }
+  if (tutorialFeedback) {
+    const pitchNote =
+      bridgeRatio <= 0.55
+        ? 'Shorter active length vibrates faster, producing a higher-pitched standing wave.'
+        : 'Longer active length vibrates slower, producing a lower-pitched standing wave.';
+    tutorialFeedback.innerHTML = `Active length <code>${bridgeRatio.toFixed(3)} L</code> oscillates at <code>${freq.toFixed(1)} Hz</code>. ${pitchNote}`;
   }
 }
 

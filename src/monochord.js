@@ -178,6 +178,32 @@ export function createMonochord(scene) {
   tagInteractive(stringLine, 'string');
   monoGroup.add(stringLine);
 
+  // Active-length indicator bar (shows the divided segment from left nut to bridge)
+  const activeBarGeo = new THREE.BoxGeometry(1, 0.06, 0.14);
+  const activeBarMat = new THREE.MeshStandardMaterial({
+    color: 0x38bdf8,
+    emissive: 0x0284c7,
+    emissiveIntensity: 0.7,
+  });
+  const activeBar = new THREE.Mesh(activeBarGeo, activeBarMat);
+  activeBar.position.set(0, 0.5, 0.25);
+  monoGroup.add(activeBar);
+
+  // Node markers at left nut, movable bridge, and right nut
+  const nodeGeo = new THREE.SphereGeometry(0.11, 16, 16);
+  const nodeMat = new THREE.MeshStandardMaterial({
+    color: 0xfbbf24,
+    emissive: 0xf59e0b,
+    emissiveIntensity: 0.8,
+  });
+  const leftNode = new THREE.Mesh(nodeGeo, nodeMat);
+  leftNode.position.set(-stringLength / 2, 1.0, 0);
+  const bridgeNode = new THREE.Mesh(nodeGeo, nodeMat);
+  bridgeNode.position.set(0, 1.0, 0);
+  const rightNode = new THREE.Mesh(nodeGeo, nodeMat);
+  rightNode.position.set(stringLength / 2, 1.0, 0);
+  monoGroup.add(leftNode, bridgeNode, rightNode);
+
   scene.add(monoGroup);
 
   let bridgeRatio = 0.5; // 0.2 .. 0.9
@@ -216,6 +242,12 @@ export function createMonochord(scene) {
       // Map ratio (0..1 of stringLength from left nut)
       const bridgeX = -stringLength / 2 + bridgeRatio * stringLength;
       bridgeGroup.position.x = bridgeX;
+      bridgeNode.position.x = bridgeX;
+
+      // Update active-length indicator bar
+      const activeLen = bridgeRatio * stringLength;
+      activeBar.scale.x = activeLen;
+      activeBar.position.x = -stringLength / 2 + activeLen / 2;
     },
     pluck() {
       pluckAmplitude = 0.32;
