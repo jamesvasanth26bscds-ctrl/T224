@@ -110,8 +110,35 @@ const scoreReadoutEl = document.getElementById('score-readout');
 const challengeStatusEl = document.getElementById('challenge-status');
 const torqueReadoutEl = document.getElementById('torque-readout');
 const torqueFillEl = document.getElementById('torque-fill');
+const stabilizeBtn = document.getElementById('stabilize-btn');
 const verifyBtn = document.getElementById('verify-btn');
 let currentTorque = 0.48;
+let isSpikeActive = false;
+let nextSpikeTime = 6.0;
+
+function triggerSpike() {
+  isSpikeActive = true;
+  stabilizeBtn.disabled = false;
+  stabilizeBtn.textContent = 'STABILIZE INSTRUMENT (SPACE)';
+  stabilizeBtn.classList.add('primary-btn');
+}
+
+function stabilizeInstrument() {
+  if (!isSpikeActive) return;
+  isSpikeActive = false;
+  stabilizeBtn.disabled = true;
+  stabilizeBtn.textContent = 'STABILIZED';
+  stabilizeBtn.classList.remove('primary-btn');
+  nextSpikeTime = clock.getElapsedTime() + 10.0;
+}
+
+stabilizeBtn.addEventListener('click', stabilizeInstrument);
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'Space' && isSpikeActive) {
+    e.preventDefault();
+    stabilizeInstrument();
+  }
+});
 const nextChallengeBtn = document.getElementById('next-challenge-btn');
 
 const CHALLENGES = [
@@ -202,6 +229,11 @@ const dragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -3.1);
 const dragIntersect = new THREE.Vector3();
 
 function setBridgePosition(newRatio) {
+  if (isSpikeActive) {
+    challengeStatusEl.innerHTML =
+      '<strong>Backspin Spike Active!</strong> Stabilize the instrument (<code>Space</code>) before moving the bridge.';
+    return;
+  }
   // Excessive backspin torque (>75%) resists bridge movement
   const resistance = currentTorque > 0.75 ? 0.45 : 1.0;
   const delta = (newRatio - bridgeRatio) * resistance;
@@ -360,11 +392,16 @@ function animate() {
   turbines.update(dt, flowRate);
   monochord.update(elapsed, dt, flowRate);
 
+  // Trigger periodic backspin torque spikes
+  if (!isSpikeActive && elapsed >= nextSpikeTime) {
+    triggerSpike();
+  }
+
   // Update Backspin Torque Meter from flywheel rotation + water flow
-  currentTorque = Math.min(
-    1.0,
-    Math.max(0.1, flowRate * 0.85 + Math.sin(elapsed * 2.2) * 0.08)
-  );
+  const baseTorque = flowRate * 0.85 + Math.sin(elapsed * 2.2) * 0.08;
+  currentTorque = isSpikeActive
+    ? 0.92 + Math.sin(elapsed * 18) * 0.06
+    : Math.min(1.0, Math.max(0.1, baseTorque));
   const torquePct = Math.round(currentTorque * 100);
   if (torqueFillEl && torqueReadoutEl) {
     torqueFillEl.style.width = `${torquePct}%`;

@@ -17,13 +17,13 @@
 <body>
   <div id="canvas-container"></div>
 
-  <!-- Top-Left Phase 7 Torque System Introduction Panel -->
+  <!-- Top-Left Phase 8 First Backspin Spike Panel -->
   <aside id="hud-intro" class="panel">
-    <div class="badge">PHASE 7 &bull; TORQUE SYSTEM INTRODUCTION</div>
-    <h1>Backspin Torque &amp; Bridge</h1>
+    <div class="badge">PHASE 8 &bull; FIRST BACKSPIN SPIKE</div>
+    <h1>Backspin Torque Spikes</h1>
     <p class="subtitle">
-      As the <strong>flywheel</strong> rotates, it generates <strong>backspin torque</strong>.
-      Excessive torque (&gt;75%) resists movable bridge adjustments and causes mechanical drift.
+      Sudden <strong>backspin torque spikes</strong> disturb the flywheel-coil assembly.
+      Click <strong>Stabilize Instrument</strong> (or press <code>Space</code>) before positioning the bridge.
     </p>
     <div class="torque-box">
       <div class="control-header">
@@ -32,6 +32,9 @@
       </div>
       <div class="torque-track">
         <div id="torque-fill" class="torque-fill"></div>
+      </div>
+      <div class="challenge-actions">
+        <button id="stabilize-btn" class="nudge-btn" disabled>STABILIZED</button>
       </div>
     </div>
     <div id="challenge-box" class="objective-box">
