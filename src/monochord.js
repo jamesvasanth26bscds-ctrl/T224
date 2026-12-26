@@ -241,6 +241,22 @@ export function createMonochord(scene) {
   rightNode.position.set(stringLength / 2, 1.0, 0);
   monoGroup.add(leftNode, bridgeNode, rightNode);
 
+  // Target Ratio Indicator (fades as drifting fog approaches)
+  const targetIndicatorMat = new THREE.MeshStandardMaterial({
+    color: 0x10b981,
+    emissive: 0x10b981,
+    emissiveIntensity: 0.9,
+    transparent: true,
+    opacity: 0.95,
+  });
+  const targetIndicator = new THREE.Mesh(
+    new THREE.RingGeometry(0.18, 0.28, 24),
+    targetIndicatorMat
+  );
+  targetIndicator.rotation.x = -Math.PI / 2;
+  targetIndicator.position.set(0, 0.52, 0.55);
+  monoGroup.add(targetIndicator);
+
   scene.add(monoGroup);
 
   let activeStringIdx = 0;
@@ -279,6 +295,12 @@ export function createMonochord(scene) {
       stringMat.color.setHex(
         selectedId === 'string' || hoveredId === 'string' ? 0xfbbf24 : 0x38bdf8
       );
+    },
+    setTargetIndicator(ratio, visibility) {
+      const targetX = -stringLength / 2 + ratio * stringLength;
+      targetIndicator.position.x = targetX;
+      targetIndicatorMat.opacity = 0.08 + visibility * 0.87;
+      targetIndicatorMat.emissiveIntensity = 0.1 + visibility * 0.85;
     },
     setActiveString(idx) {
       activeStringIdx = idx;

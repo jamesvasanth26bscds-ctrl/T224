@@ -110,6 +110,7 @@ const scoreReadoutEl = document.getElementById('score-readout');
 const challengeStatusEl = document.getElementById('challenge-status');
 const torqueReadoutEl = document.getElementById('torque-readout');
 const torqueFillEl = document.getElementById('torque-fill');
+const fogReadoutEl = document.getElementById('fog-readout');
 const stabilizeBtn = document.getElementById('stabilize-btn');
 const verifyBtn = document.getElementById('verify-btn');
 let currentTorque = 0.48;
@@ -432,6 +433,17 @@ function animate() {
       torqueFillEl.classList.remove('high');
       torqueReadoutEl.textContent = `${torquePct}% (NOMINAL)`;
     }
+  }
+
+  // Drifting Fog: gradually thickens and recedes across the turbine pit
+  const fogWave = 0.5 + 0.5 * Math.sin(elapsed * 0.35 - Math.PI / 2);
+  scene.fog.density = 0.018 + fogWave * 0.055;
+  const visibility = Math.max(0.08, 1.0 - fogWave * 0.88);
+  monochord.setTargetIndicator(CHALLENGES[challengeIdx].ratio, visibility);
+  if (fogReadoutEl) {
+    const visPct = Math.round(visibility * 100);
+    fogReadoutEl.textContent =
+      visPct < 35 ? `${visPct}% (DENSE FOG)` : `${visPct}% (CLEAR)`;
   }
 
   controls.update();
