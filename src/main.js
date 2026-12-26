@@ -132,6 +132,26 @@ function stabilizeInstrument() {
   nextSpikeTime = clock.getElapsedTime() + 10.0;
 }
 
+const stringBtns = document.querySelectorAll('.string-btn');
+
+function selectString(idx) {
+  stringBtns.forEach((b) => b.classList.remove('active'));
+  if (stringBtns[idx]) stringBtns[idx].classList.add('active');
+  bridgeRatio = monochord.setActiveString(idx);
+  bridgeSlider.value = bridgeRatio;
+  updateTelemetry();
+}
+
+stringBtns.forEach((btn) => {
+  btn.addEventListener('click', () => selectString(parseInt(btn.dataset.str, 10)));
+});
+
+window.addEventListener('keydown', (e) => {
+  if (e.key === '1' || e.key === '2' || e.key === '3') {
+    selectString(parseInt(e.key, 10) - 1);
+  }
+});
+
 stabilizeBtn.addEventListener('click', stabilizeInstrument);
 window.addEventListener('keydown', (e) => {
   if (e.code === 'Space' && isSpikeActive) {

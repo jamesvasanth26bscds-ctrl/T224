@@ -177,22 +177,43 @@ export function createMonochord(scene) {
   tagInteractive(bridgeGroup, 'bridge');
   monoGroup.add(bridgeGroup);
 
-  // 4. Vibrating String (120 segments for smooth standing wave)
+  // 4. Vibrating Strings (3 parallel strings: z = -0.35, 0, +0.35)
   const segments = 120;
-  const stringPoints = [];
-  for (let i = 0; i <= segments; i++) {
-    const t = i / segments;
-    const x = -stringLength / 2 + t * stringLength;
-    stringPoints.push(new THREE.Vector3(x, 1.0, 0));
-  }
-  const stringGeo = new THREE.BufferGeometry().setFromPoints(stringPoints);
-  const stringMat = new THREE.LineBasicMaterial({
-    color: 0x38bdf8,
-    linewidth: 2,
+  const stringOffsetsZ = [-0.35, 0, 0.35];
+  const stringRatios = [0.35, 0.5, 0.6];
+  const stringGeos = [];
+  const stringMats = [];
+  const bridgeMarkers = [];
+
+  stringOffsetsZ.forEach((zOff, idx) => {
+    const pts = [];
+    for (let i = 0; i <= segments; i++) {
+      const t = i / segments;
+      const x = -stringLength / 2 + t * stringLength;
+      pts.push(new THREE.Vector3(x, 1.0, zOff));
+    }
+    const geo = new THREE.BufferGeometry().setFromPoints(pts);
+    const mat = new THREE.LineBasicMaterial({
+      color: idx === 0 ? 0xfbbf24 : 0x38bdf8,
+      linewidth: 2,
+    });
+    const line = new THREE.Line(geo, mat);
+    tagInteractive(line, 'string');
+    monoGroup.add(line);
+    stringGeos.push(geo);
+    stringMats.push(mat);
+
+    const marker = new THREE.Mesh(
+      new THREE.SphereGeometry(0.08, 12, 12),
+      railMat
+    );
+    marker.position.set(-stringLength / 2 + stringRatios[idx] * stringLength, 1.0, zOff);
+    monoGroup.add(marker);
+    bridgeMarkers.push(marker);
   });
-  const stringLine = new THREE.Line(stringGeo, stringMat);
-  tagInteractive(stringLine, 'string');
-  monoGroup.add(stringLine);
+
+  const stringGeo = stringGeos[0];
+  const stringMat = stringMats[0];
 
   // Active-length indicator bar (shows the divided segment from left nut to bridge)
   const activeBarGeo = new THREE.BoxGeometry(1, 0.06, 0.14);
@@ -222,7 +243,8 @@ export function createMonochord(scene) {
 
   scene.add(monoGroup);
 
-  let bridgeRatio = 0.5; // 0.2 .. 0.9
+  let activeStringIdx = 0;
+  let bridgeRatio = stringRatios[0];
   let pluckAmplitude = 0.25;
 
   const materialMap = {
@@ -258,12 +280,23 @@ export function createMonochord(scene) {
         selectedId === 'string' || hoveredId === 'string' ? 0xfbbf24 : 0x38bdf8
       );
     },
+    setActiveString(idx) {
+      activeStringIdx = idx;
+      stringMats.forEach((m, i) => {
+        m.color.setHex(i === activeStringIdx ? 0xfbbf24 : 0x38bdf8);
+      });
+      this.setBridgeRatio(stringRatios[activeStringIdx]);
+      return stringRatios[activeStringIdx];
+    },
     setBridgeRatio(ratio) {
       bridgeRatio = ratio;
+      stringRatios[activeStringIdx] = ratio;
       // Map ratio (0..1 of stringLength from left nut)
       const bridgeX = -stringLength / 2 + bridgeRatio * stringLength;
       bridgeGroup.position.x = bridgeX;
       bridgeNode.position.x = bridgeX;
+      bridgeNode.position.z = stringOffsetsZ[activeStringIdx];
+      bridgeMarkers[activeStringIdx].position.x = bridgeX;
 
       // Update active-length indicator bar
       const activeLen = bridgeRatio * stringLength;
@@ -281,37 +314,37 @@ export function createMonochord(scene) {
       const minResonance = 0.03 + flowRate * 0.04;
       pluckAmplitude = Math.max(minResonance, pluckAmplitude * Math.pow(0.25, dt));
 
-      // Update standing-wave string vertices
-      const posAttr = stringGeo.attributes.position;
-      const bridgeX = -stringLength / 2 + bridgeRatio * stringLength;
+      // Update standing-wave vertices for all 3 strings
+      stringGeos.forEach((geo, sIdx) => {
+        const posAttr = geo.attributes.position;
+        const r = stringRatios[sIdx];
+        const bX = -stringLength / 2 + r * stringLength;
 
-      for (let i = 0; i <= segments; i++) {
-        const t = i / segments;
-        const x = -stringLength / 2 + t * stringLength;
+        for (let i = 0; i <= segments; i++) {
+          const t = i / segments;
+          const x = -stringLength / 2 + t * stringLength;
 
-        let yOffset = 0;
-        if (x <= bridgeX) {
-          // Active vibrating segment: [0, bridgeRatio]
-          const localT = t / bridgeRatio;
-          const freq = (1 / bridgeRatio) * 28.0;
-          yOffset =
-            Math.sin(localT * Math.PI) *
-            Math.sin(time * freq) *
-            pluckAmplitude;
-        } else {
-          // Secondary sympathetic segment: [bridgeRatio, 1]
-          const localT = (t - bridgeRatio) / Math.max(0.01, 1 - bridgeRatio);
-          const freq = (1 / Math.max(0.1, 1 - bridgeRatio)) * 28.0;
-          yOffset =
-            Math.sin(localT * Math.PI) *
-            Math.sin(time * freq) *
-            pluckAmplitude *
-            0.35;
+          let yOffset = 0;
+          if (x <= bX) {
+            const localT = t / r;
+            const freq = (1 / r) * 28.0;
+            yOffset =
+              Math.sin(localT * Math.PI) *
+              Math.sin(time * freq) *
+              pluckAmplitude;
+          } else {
+            const localT = (t - r) / Math.max(0.01, 1 - r);
+            const freq = (1 / Math.max(0.1, 1 - r)) * 28.0;
+            yOffset =
+              Math.sin(localT * Math.PI) *
+              Math.sin(time * freq) *
+              pluckAmplitude *
+              0.35;
+          }
+          posAttr.setY(i, 1.0 + yOffset);
         }
-
-        posAttr.setY(i, 1.0 + yOffset);
-      }
-      posAttr.needsUpdate = true;
+        posAttr.needsUpdate = true;
+      });
     },
   };
 }
