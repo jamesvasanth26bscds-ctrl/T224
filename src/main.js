@@ -54,7 +54,13 @@ scene.add(monoLight);
 // Build Scene Modules
 const env = createEnvironment(scene);
 const turbines = createTurbines(scene);
-const monochord = createMonochord(scene);
+const assemblies = [
+  createMonochord(scene, { position: [0, 2.4, 5.2], rotationY: 0 }),
+  createMonochord(scene, { position: [-13.5, 2.4, -2.0], rotationY: Math.PI / 2 }),
+  createMonochord(scene, { position: [13.5, 2.4, -2.0], rotationY: -Math.PI / 2 }),
+];
+let activeAsmIdx = 0;
+let monochord = assemblies[0];
 
 // State
 let bridgeRatio = 0.35; // Start offset so player solves the 1:2 challenge
@@ -133,6 +139,28 @@ function stabilizeInstrument() {
   stabilizeBtn.classList.remove('primary-btn');
   nextSpikeTime = clock.getElapsedTime() + 10.0;
 }
+
+const asmBtns = document.querySelectorAll('.asm-btn');
+const asmCameras = [
+  { pos: [0, 5.8, 12.2], target: [0, 3.1, 5.2] },
+  { pos: [-7.0, 5.8, -2.0], target: [-13.5, 3.1, -2.0] },
+  { pos: [7.0, 5.8, -2.0], target: [13.5, 3.1, -2.0] },
+];
+
+asmBtns.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    activeAsmIdx = parseInt(btn.dataset.asm, 10);
+    monochord = assemblies[activeAsmIdx];
+    asmBtns.forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    const cam = asmCameras[activeAsmIdx];
+    camera.position.set(...cam.pos);
+    controls.target.set(...cam.target);
+    bridgeRatio = monochord.setActiveString(challengeIdx);
+    bridgeSlider.value = bridgeRatio;
+    updateTelemetry();
+  });
+});
 
 const stringBtns = document.querySelectorAll('.string-btn');
 
@@ -414,7 +442,7 @@ function animate() {
 
   env.update(elapsed, flowRate);
   turbines.update(dt, flowRate);
-  monochord.update(elapsed, dt, flowRate);
+  assemblies.forEach((asm) => asm.update(elapsed, dt, flowRate));
 
   // Trigger periodic backspin torque spikes
   if (!isSpikeActive && elapsed >= nextSpikeTime) {

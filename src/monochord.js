@@ -29,10 +29,12 @@ export const COMPONENT_INFO = {
  * - Tensioned vibrating string with real-time standing-wave animation
  * - Movable bridge that slides along a graduated rail to divide the string
  */
-export function createMonochord(scene) {
+export function createMonochord(scene, options = {}) {
   const monoGroup = new THREE.Group();
-  // Positioned on the main observation platform
-  monoGroup.position.set(0, 2.4, 5.2);
+  const pos = options.position || [0, 2.4, 5.2];
+  const rotY = options.rotationY || 0;
+  monoGroup.position.set(pos[0], pos[1], pos[2]);
+  monoGroup.rotation.y = rotY;
 
   const baseMat = new THREE.MeshStandardMaterial({
     color: 0x1e293b,
