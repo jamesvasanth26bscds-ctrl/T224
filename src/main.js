@@ -90,6 +90,8 @@ function playPluck(freq) {
 
 // UI Elements
 const bridgeSlider = document.getElementById('bridge-slider');
+const bridgeLeftBtn = document.getElementById('bridge-left-btn');
+const bridgeRightBtn = document.getElementById('bridge-right-btn');
 const flowSlider = document.getElementById('flow-slider');
 const pluckBtn = document.getElementById('pluck-btn');
 const ratioReadout = document.getElementById('ratio-readout');
@@ -119,7 +121,46 @@ function getHitComponentId(event) {
   return hits.length > 0 ? hits[0].object.userData.componentId : null;
 }
 
+let isDraggingBridge = false;
+const dragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -3.1);
+const dragIntersect = new THREE.Vector3();
+
+function setBridgePosition(newRatio) {
+  bridgeRatio = Math.min(0.9, Math.max(0.2, newRatio));
+  bridgeSlider.value = bridgeRatio;
+  monochord.setBridgeRatio(bridgeRatio);
+  ratioBtns.forEach((b) => b.classList.remove('active'));
+  updateTelemetry();
+}
+
+renderer.domElement.addEventListener('pointerdown', (e) => {
+  const hitId = getHitComponentId(e);
+  if (hitId === 'bridge') {
+    isDraggingBridge = true;
+    controls.enabled = false;
+    renderer.domElement.style.cursor = 'grabbing';
+  }
+});
+
+window.addEventListener('pointerup', () => {
+  if (isDraggingBridge) {
+    isDraggingBridge = false;
+    controls.enabled = true;
+    renderer.domElement.style.cursor = hoveredId ? 'pointer' : 'default';
+  }
+});
+
 renderer.domElement.addEventListener('pointermove', (e) => {
+  if (isDraggingBridge) {
+    const rect = renderer.domElement.getBoundingClientRect();
+    pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    raycaster.setFromCamera(pointer, camera);
+    if (raycaster.ray.intersectPlane(dragPlane, dragIntersect)) {
+      setBridgePosition(monochord.getWorldXToRatio(dragIntersect.x));
+    }
+    return;
+  }
   const hitId = getHitComponentId(e);
   if (hitId !== hoveredId) {
     hoveredId = hitId;
@@ -127,6 +168,21 @@ renderer.domElement.addEventListener('pointermove', (e) => {
     monochord.setHighlight(selectedId, hoveredId);
   }
 });
+
+// Keyboard Arrow Controls
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowLeft') {
+    e.preventDefault();
+    setBridgePosition(bridgeRatio - (e.shiftKey ? 0.005 : 0.02));
+  } else if (e.key === 'ArrowRight') {
+    e.preventDefault();
+    setBridgePosition(bridgeRatio + (e.shiftKey ? 0.005 : 0.02));
+  }
+});
+
+// Nudge Buttons
+bridgeLeftBtn.addEventListener('click', () => setBridgePosition(bridgeRatio - 0.025));
+bridgeRightBtn.addEventListener('click', () => setBridgePosition(bridgeRatio + 0.025));
 
 renderer.domElement.addEventListener('click', (e) => {
   const hitId = getHitComponentId(e);

@@ -202,6 +202,18 @@ input[type="range"] {
   gap: 6px;
 }
 
+.nudge-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nudge-btn {
+  white-space: nowrap;
+  padding: 5px 9px;
+  font-size: 11px;
+}
+
 .ratio-btn {
   flex: 1;
   padding: 5px 4px;

@@ -93,6 +93,22 @@ export function createMonochord(scene) {
   rail.position.set(0, 0.42, 0);
   monoGroup.add(rail);
 
+  // Position Indicator Tick Marks along the rail (0.2 to 0.9)
+  const tickMat = new THREE.MeshStandardMaterial({
+    color: 0xfbbf24,
+    emissive: 0xd97706,
+    emissiveIntensity: 0.4,
+  });
+  for (let r = 0.2; r <= 0.91; r += 0.1) {
+    const tickX = -stringLength / 2 + r * stringLength;
+    const tick = new THREE.Mesh(
+      new THREE.BoxGeometry(0.04, 0.04, 0.42),
+      tickMat
+    );
+    tick.position.set(tickX, 0.48, 0);
+    monoGroup.add(tick);
+  }
+
   // Fixed Left & Right Nut/Anchor Posts
   [-stringLength / 2, stringLength / 2].forEach((nx) => {
     const post = new THREE.Mesh(
@@ -219,6 +235,11 @@ export function createMonochord(scene) {
   return {
     getInteractiveObjects() {
       return interactiveMeshes;
+    },
+    getWorldXToRatio(worldX) {
+      const localX = worldX - monoGroup.position.x;
+      const ratio = (localX + stringLength / 2) / stringLength;
+      return Math.min(0.9, Math.max(0.2, ratio));
     },
     setHighlight(selectedId, hoveredId) {
       Object.entries(materialMap).forEach(([id, mat]) => {
